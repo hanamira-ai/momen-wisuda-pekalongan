@@ -1,16 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { content, type SpotId } from '../data/content';
-import { ownerData, valueOrPlaceholder } from '../data/ownerData';
+import { ownerData, valueOrPlaceholder, type PackageId } from '../data/ownerData';
 import { useInView } from '../hooks/useInView';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { buildLink, buildMessage } from '../lib/whatsapp';
 
 export interface OrderProps {
   selectedSpot?: SpotId | null;
-  selectedPackage?: number | null;
+  selectedPackage?: PackageId | null;
   prefillTrigger?: number;
   onSpotChange?: (spot: SpotId | null) => void;
-  onPackageChange?: (packageIndex: number | null) => void;
+  onPackageChange?: (packageId: PackageId | null) => void;
 }
 
 type RequiredField = 'nama' | 'kampus' | 'tanggal';
@@ -31,11 +31,11 @@ function formatPackageOptionLabel(index: number): string {
   if (!pkg) return content.a11y.placeholder;
 
   const name = valueOrPlaceholder(pkg.name);
-  const price =
-    pkg.price !== null && pkg.price !== undefined
-      ? `${content.packages.units.currencyPrefix} ${priceFormatter.format(pkg.price)}`
-      : content.a11y.placeholder;
+  if (pkg.id === 'khusus' || pkg.price === null || pkg.price === undefined) {
+    return `${name}, ${content.order.fields.package.negotiatedOptionSuffix}`;
+  }
 
+  const price = `${content.packages.units.currencyPrefix} ${priceFormatter.format(pkg.price)}`;
   return `${name}, ${price}`;
 }
 
@@ -66,6 +66,7 @@ export function Order({
   const paketId = `${baseId}-paket`;
   const jumlahId = `${baseId}-jumlah`;
   const muaId = `${baseId}-mua`;
+  const pilihId = `${baseId}-pilih`;
   const cetakId = `${baseId}-cetak`;
   const catatanId = `${baseId}-catatan`;
 
@@ -76,7 +77,11 @@ export function Order({
 
   const todayIso = useMemo(() => getLocalTodayIso(), []);
   const packageOptions = useMemo(
-    () => ownerData.packages.map((_, index) => ({ index, label: formatPackageOptionLabel(index) })),
+    () =>
+      ownerData.packages.map((pkg, index) => ({
+        id: pkg.id,
+        label: formatPackageOptionLabel(index),
+      })),
     [],
   );
 
@@ -84,9 +89,10 @@ export function Order({
   const [kampus, setKampus] = useState('');
   const [tanggal, setTanggal] = useState('');
   const [spotValue, setSpotValue] = useState<string>(selectedSpot ?? FALLBACK_SPOT_VALUE);
-  const [paketValue, setPaketValue] = useState<string>(String(selectedPackage ?? 0));
+  const [paketValue, setPaketValue] = useState<PackageId>(selectedPackage ?? 'ringkas');
   const [jumlah, setJumlah] = useState('');
   const [mua, setMua] = useState<string>(content.order.fields.mua.options[1]);
+  const [pilih, setPilih] = useState<string>(content.order.fields.photoSelection.options[0]);
   const [cetak, setCetak] = useState<string>(content.order.fields.print.options[1]);
   const [catatan, setCatatan] = useState('');
 
@@ -104,7 +110,7 @@ export function Order({
 
   useEffect(() => {
     if (selectedPackage !== null) {
-      setPaketValue(String(selectedPackage));
+      setPaketValue(selectedPackage);
     }
   }, [selectedPackage]);
 
@@ -146,11 +152,12 @@ export function Order({
         : (content.gallery.spots.find((s) => s.id === spotValue)?.name ??
           content.order.fields.spot.fallbackOption);
 
-    const parsedPackageIndex = Number(paketValue);
     const resolvedPackage =
-      packageOptions.find((opt) => opt.index === parsedPackageIndex)?.label ??
-      packageOptions[0]?.label ??
-      '';
+      paketValue === 'khusus'
+        ? content.order.fields.package.specialWhatsappValue
+        : (packageOptions.find((opt) => opt.id === paketValue)?.label ??
+          packageOptions[0]?.label ??
+          '');
 
     return buildMessage({
       nama,
@@ -161,6 +168,7 @@ export function Order({
       jumlah,
       mua,
       cetak,
+      pilih,
       catatan,
     });
   };
@@ -499,6 +507,9 @@ export function Order({
                       {content.order.fields.spot.fallbackOption}
                     </option>
                   </select>
+                  <p className="font-body text-xs leading-relaxed text-text-on-light/75">
+                    {content.order.fields.spot.helperText}
+                  </p>
                 </div>
 
                 {/* Paket */}
@@ -514,20 +525,29 @@ export function Order({
                     name="paket"
                     value={paketValue}
                     onChange={(event) => {
-                      const next = event.target.value;
+                      const next = event.target.value as PackageId;
                       setPaketValue(next);
                       setSubmitSuccess(false);
-                      const idx = Number(next);
-                      onPackageChange?.(Number.isNaN(idx) ? null : idx);
+                      onPackageChange?.(next);
                     }}
                     className={`${inputBaseClass} border-cream-deep focus:border-text-on-light`}
                   >
                     {packageOptions.map((option) => (
-                      <option key={option.index} value={String(option.index)}>
+                      <option key={option.id} value={option.id}>
                         {option.label}
                       </option>
                     ))}
                   </select>
+                  {paketValue === 'pagi-siang' && (
+                    <p className="font-body text-xs leading-relaxed text-text-on-light/75">
+                      {content.order.fields.package.pagiSiangNote}
+                    </p>
+                  )}
+                  {paketValue === 'khusus' && (
+                    <p className="font-body text-xs leading-relaxed text-text-on-light/75">
+                      {content.order.fields.package.khususNote}
+                    </p>
+                  )}
                 </div>
 
                 {/* Jumlah orang */}
@@ -580,8 +600,37 @@ export function Order({
                   </select>
                 </div>
 
+                {/* Pilih foto untuk diedit */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor={pilihId}
+                    className="font-label text-xs uppercase tracking-[0.12em] text-text-on-light"
+                  >
+                    {content.order.fields.photoSelection.label}
+                  </label>
+                  <select
+                    id={pilihId}
+                    name="pilih"
+                    value={pilih}
+                    onChange={(event) => {
+                      setPilih(event.target.value);
+                      setSubmitSuccess(false);
+                    }}
+                    className={`${inputBaseClass} border-cream-deep focus:border-text-on-light`}
+                  >
+                    {content.order.fields.photoSelection.options.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="font-body text-xs leading-relaxed text-text-on-light/75">
+                    {content.order.fields.photoSelection.helperText}
+                  </p>
+                </div>
+
                 {/* Minat cetak dan bingkai? */}
-                <div className="flex flex-col gap-2 sm:col-span-2">
+                <div className="flex flex-col gap-2">
                   <label
                     htmlFor={cetakId}
                     className="font-label text-xs uppercase tracking-[0.12em] text-text-on-light"

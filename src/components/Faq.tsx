@@ -18,34 +18,8 @@ function formatRupiah(amount: number): string {
   return `${content.packages.units.currencyPrefix} ${priceFormatter.format(amount)}`;
 }
 
-function buildPackageDurationSummary(): string {
-  const parts = ownerData.packages
-    .filter((pkg) => pkg.name && pkg.duration)
-    .map((pkg) => `${pkg.name}: ${pkg.duration}.`);
-  return parts.join(' ');
-}
-
-function buildPackageDepositSummary(): string {
-  const withDeposit = ownerData.packages.filter(
-    (pkg) => pkg.name && pkg.depositAmount !== null && pkg.depositAmount !== undefined,
-  );
-  if (withDeposit.length === 0) return '';
-
-  const uniqueAmounts = new Set(withDeposit.map((pkg) => pkg.depositAmount!));
-  if (uniqueAmounts.size === 1) {
-    return content.faq.depositUniformTemplate.replace(
-      '{amount}',
-      formatRupiah(withDeposit[0].depositAmount!),
-    );
-  }
-
-  const parts = withDeposit.map((pkg) => `${pkg.name} ${formatRupiah(pkg.depositAmount!)}`);
-  return `${content.faq.depositSummaryPrefix} ${parts.join(', ')}.`;
-}
-
 function resolveFaqAnswer(item: FaqItem): ResolvedFaqAnswer {
   if (item.mode === 'sessionDuration') {
-    const summary = buildPackageDurationSummary();
     const extraTimeText =
       ownerData.extraTime !== null && ownerData.extraTime !== undefined
         ? content.faq.extraTimeValueTemplate.replace(
@@ -55,8 +29,8 @@ function resolveFaqAnswer(item: FaqItem): ResolvedFaqAnswer {
         : null;
 
     return {
-      primaryText: summary || content.a11y.placeholder,
-      primaryIsPlaceholder: !summary,
+      primaryText: content.faq.sessionDurationSummary,
+      primaryIsPlaceholder: false,
       secondaryPrefix: content.faq.extraTimePrefix,
       secondaryValue: extraTimeText,
       secondaryLineMuted: false,
@@ -64,11 +38,9 @@ function resolveFaqAnswer(item: FaqItem): ResolvedFaqAnswer {
   }
 
   if (item.mode === 'turnaround') {
-    const hasDelivery =
-      ownerData.delivery !== null && ownerData.delivery.trim() !== '';
     return {
-      primaryText: hasDelivery ? ownerData.delivery! : content.a11y.placeholder,
-      primaryIsPlaceholder: !hasDelivery,
+      primaryText: content.faq.turnaroundDeliveryNote,
+      primaryIsPlaceholder: false,
       secondaryPrefix: content.faq.turnaroundPrefix,
       secondaryValue: ownerData.turnaround,
       secondaryLineMuted: true,
@@ -76,10 +48,9 @@ function resolveFaqAnswer(item: FaqItem): ResolvedFaqAnswer {
   }
 
   if (item.mode === 'depositAndSchedule') {
-    const depositSummary = buildPackageDepositSummary();
     return {
-      primaryText: depositSummary || content.a11y.placeholder,
-      primaryIsPlaceholder: !depositSummary,
+      primaryText: content.faq.depositSummaryFixed,
+      primaryIsPlaceholder: false,
       secondaryPrefix: content.faq.depositTermsPrefix,
       secondaryValue: ownerData.faqAnswers.depositAndReschedule,
       secondaryLineMuted: true,

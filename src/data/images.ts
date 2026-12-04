@@ -25,6 +25,25 @@ function assetPath(relativePath: string): string {
   return `${baseUrl}${relativePath.replace(/^\/+/, '')}`;
 }
 
+export const brandLogo: ImageSlotConfig = {
+  id: 'brand-logo',
+  slotLabel: 'brand-logo',
+  path: assetPath('assets/aistudio/Green_Graduation_M_Badge_799fe84c.webp'),
+  width: 1254,
+  height: 1254,
+  alt: '',
+  decorative: true,
+};
+
+export const studioLogo: ImageSlotConfig = {
+  id: 'studio-logo',
+  slotLabel: 'studio-logo',
+  path: assetPath('assets/aistudio/logo_mizumoto_CS_white_52339a75.png'),
+  width: 3304,
+  height: 1156,
+  alt: 'Mizumoto Creative Studio',
+};
+
 export const heroImages: {
   backdrop: ImageSlotConfig;
   architecture: ImageSlotConfig;

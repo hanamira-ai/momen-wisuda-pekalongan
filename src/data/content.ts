@@ -36,6 +36,7 @@ export interface SiteContent {
       label: string;
       href: string;
     };
+    whatsappAriaLabel: string;
   };
   hero: {
     label: string;
@@ -76,35 +77,44 @@ export interface SiteContent {
     badge: string;
     selectButton: string;
     rowLabels: {
-      name: string;
       price: string;
       duration: string;
       photoCapture: string;
       editedPhotos: string;
       people: string;
-      spots: string;
       deposit: string;
       bonus: string;
     };
     units: {
       currencyPrefix: string;
       editedPhotos: string;
-      spots: string;
+    };
+    specialBanner: {
+      title: string;
+      body: string;
+      button: string;
+      depositLabel: string;
     };
     lines: {
+      spotFreedomLabel: string;
+      spotFreedom: string;
+      deliveryLabel: string;
       extraTimeLabel: string;
       extraTimeValueTemplate: string;
       printAndFrameLabel: string;
+      printAndFrameAvailablePrefix: string;
+      muaLabel: string;
       mua: string;
     };
   };
   faq: {
     title: string;
+    sessionDurationSummary: string;
     extraTimePrefix: string;
     extraTimeValueTemplate: string;
+    turnaroundDeliveryNote: string;
     turnaroundPrefix: string;
-    depositSummaryPrefix: string;
-    depositUniformTemplate: string;
+    depositSummaryFixed: string;
     depositTermsPrefix: string;
     items: FaqItem[];
   };
@@ -116,10 +126,21 @@ export interface SiteContent {
       name: { label: string; placeholder: string };
       campus: { label: string; placeholder: string };
       date: { label: string };
-      spot: { label: string; fallbackOption: string };
-      package: { label: string };
+      spot: { label: string; fallbackOption: string; helperText: string };
+      package: {
+        label: string;
+        negotiatedOptionSuffix: string;
+        specialWhatsappValue: string;
+        pagiSiangNote: string;
+        khususNote: string;
+      };
       people: { label: string };
       mua: { label: string; options: [string, string] };
+      photoSelection: {
+        label: string;
+        options: [string, string, string];
+        helperText: string;
+      };
       print: { label: string; options: [string, string] };
       notes: { label: string; placeholder: string };
     };
@@ -180,6 +201,7 @@ export const content: SiteContent = {
       label: 'Pesan',
       href: '#pesan',
     },
+    whatsappAriaLabel: 'Chat lewat WhatsApp',
   },
   hero: {
     label: 'FOTO WISUDA ON LOCATION · PEKALONGAN',
@@ -249,37 +271,49 @@ export const content: SiteContent = {
     badge: 'Paling dipilih',
     selectButton: 'Pilih paket ini',
     rowLabels: {
-      name: 'Nama paket',
       price: 'Harga',
       duration: 'Durasi sesi',
       photoCapture: 'Pengambilan foto',
       editedPhotos: 'Foto hasil edit',
       people: 'Jumlah orang',
-      spots: 'Lokasi',
       deposit: 'DP',
       bonus: 'Bonus',
     },
     units: {
       currencyPrefix: 'Rp',
       editedPhotos: 'foto',
-      spots: 'spot',
+    },
+    specialBanner: {
+      title: 'Sesi Khusus',
+      body: 'Untuk rombongan, banyak wisudawan, atau kebutuhan yang tidak masuk paket di atas. Harga dihitung dari waktu dan kebutuhanmu, dikirim tertulis sebelum DP.',
+      button: 'Konsultasi lewat WhatsApp',
+      depositLabel: 'DP:',
     },
     lines: {
-      extraTimeLabel: 'Tambahan waktu:',
+      spotFreedomLabel: 'Spot bebas',
+      spotFreedom:
+        'Spot bebas dalam satu area kampus atau venue, selama muat dalam durasi. Berpindah lokasi memakai waktu sesi.',
+      deliveryLabel: 'Pengiriman file',
+      extraTimeLabel: 'Tambahan waktu',
       extraTimeValueTemplate:
         '{price} per 30 menit, sudah termasuk {files} file edit, selama jadwal sesi berikutnya memungkinkan.',
-      printAndFrameLabel: 'Cetak dan bingkai: tersedia.',
-      mua: 'MUA: kami carikan kalau kamu butuh, dan kamu setuju harganya dulu. Harga MUA tidak termasuk paket. Kalau kamu sudah punya MUA, tidak masalah.',
+      printAndFrameLabel: 'Cetak & bingkai',
+      printAndFrameAvailablePrefix: 'Tersedia.',
+      muaLabel: 'MUA',
+      mua: 'Kami carikan kalau kamu butuh, dan kamu setuju harganya dulu. Harga MUA tidak termasuk paket. Kalau kamu sudah punya MUA, tidak masalah.',
     },
   },
   faq: {
     title: 'Sebelum kamu memesan.',
+    sessionDurationSummary:
+      'Sesi Ringkas dan Sesi Pagi dan Siang: 1 jam. Sesi Berdua: 2 jam. Sesi Khusus: sesuai kebutuhan.',
     extraTimePrefix: 'Tambahan waktu:',
     extraTimeValueTemplate: '{price} per 30 menit, selama jadwal sesi berikutnya memungkinkan.',
+    turnaroundDeliveryNote:
+      'Semua foto asli diunggah lewat tautan Google Drive di hari H. Foto hasil edit menyusul.',
     turnaroundPrefix: 'Lama pengerjaan:',
-    depositSummaryPrefix: 'DP mengunci tanggal sesimu:',
-    depositUniformTemplate:
-      'DP mengunci tanggal sesimu sebesar {amount} (berlaku sama untuk semua paket).',
+    depositSummaryFixed:
+      'DP mengunci tanggal sesimu: Rp 150.000 untuk Sesi Ringkas, Sesi Pagi dan Siang, dan Sesi Berdua. Sesi Khusus: 50 persen dari harga yang disepakati, minimal Rp 150.000.',
     depositTermsPrefix: 'Ketentuan pelunasan dan perubahan jadwal:',
     items: [
       {
@@ -310,6 +344,18 @@ export const content: SiteContent = {
         fixedAnswer: 'Izin lokasi sudah aman.',
       },
       {
+        id: 'jumlah-foto',
+        question: 'Berapa foto yang saya terima?',
+        fixedAnswer:
+          'Kamu menerima semua foto asli hasil sesi di hari H, ditambah foto hasil edit: 15 foto untuk Sesi Ringkas dan Sesi Pagi dan Siang, 30 foto untuk Sesi Berdua (15 per orang). Semua dikirim lewat tautan Google Drive.',
+      },
+      {
+        id: 'pilih-foto',
+        question: 'Siapa yang memilih foto untuk diedit?',
+        fixedAnswer:
+          'Fleksibel. Kamu boleh memilih sendiri dari semua foto asli, atau minta kami yang memilihkan. Kalau kamu memilih sendiri, pengerjaan edit menunggu daftar pilihanmu, jadi bisa lebih lama. Kalau kamu butuh cepat untuk dibagikan ke media sosial, kamu bisa langsung membagikan atau mengedit sendiri dari foto asli. Kalau kami yang memilihkan, edit selesai sesuai target waktu penyampaian.',
+      },
+      {
         id: 'hasil-foto',
         question: 'Kapan fotonya jadi?',
         mode: 'turnaround',
@@ -338,12 +384,29 @@ export const content: SiteContent = {
       spot: {
         label: 'Spot yang kamu mau',
         fallbackOption: 'Belum tahu, mohon disarankan',
+        helperText: 'Pilihan gaya, bukan batas. Spot bebas dalam satu area, sesuai durasi.',
       },
-      package: { label: 'Paket' },
+      package: {
+        label: 'Paket',
+        negotiatedOptionSuffix: 'harga disepakati',
+        specialWhatsappValue: 'Sesi Khusus (konsultasi harga)',
+        pagiSiangNote: 'Jam pagi kami konfirmasi lewat WhatsApp.',
+        khususNote: 'Harga disepakati dulu, lalu DP.',
+      },
       people: { label: 'Jumlah orang' },
       mua: {
         label: 'Butuh MUA?',
         options: ['Ya, tolong carikan', 'Tidak, saya urus sendiri'],
+      },
+      photoSelection: {
+        label: 'Pilih foto untuk diedit',
+        options: [
+          'Belum tahu, nanti kita putuskan',
+          'Saya pilih sendiri',
+          'Tolong dipilihkan',
+        ],
+        helperText:
+          'Memilih sendiri bisa membuat pengerjaan edit lebih lama, karena menunggu pilihanmu.',
       },
       print: {
         label: 'Minat cetak dan bingkai?',
@@ -374,7 +437,7 @@ export const content: SiteContent = {
       },
     ],
     whatsappTemplate:
-      'Halo Momen Wisuda Pekalongan, saya {nama} dari {kampus}. Wisuda saya {tanggal}. Saya tertarik {paket} di {spot}, rombongan {jumlah} orang. MUA: {mua}. Cetak dan bingkai: {cetak}. Catatan: {catatan}.',
+      'Halo Momen Wisuda Pekalongan, saya {nama} dari {kampus}. Wisuda saya {tanggal}. Saya tertarik {paket} di {spot}, rombongan {jumlah} orang. MUA: {mua}. Cetak dan bingkai: {cetak}. Pilih foto: {pilih}. Catatan: {catatan}.',
   },
   footer: {
     bigTextPrefix: 'Sampai ketemu di ',

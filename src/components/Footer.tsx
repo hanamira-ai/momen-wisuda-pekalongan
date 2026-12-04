@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { content } from '../data/content';
+import { studioLogo } from '../data/images';
 import { ownerData, valueOrPlaceholder } from '../data/ownerData';
 
 function formatWhatsappDisplay(rawNumber: string): string {
@@ -89,11 +90,19 @@ export function Footer() {
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <span className="font-label text-xs uppercase tracking-[0.12em] text-text-secondary-on-dark">
               {content.footer.labels.studio}
             </span>
-            <span className="text-sm text-cream">{content.footer.labels.studio}</span>
+            <img
+              src={studioLogo.path}
+              alt={studioLogo.alt}
+              width={studioLogo.width}
+              height={studioLogo.height}
+              loading="lazy"
+              decoding="async"
+              className="mt-[3px] mb-0 h-[63px] w-auto max-w-full object-contain object-left"
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">

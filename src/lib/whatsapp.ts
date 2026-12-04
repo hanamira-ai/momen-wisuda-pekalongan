@@ -9,6 +9,7 @@ export interface OrderMessageValues {
   jumlah: string;
   mua: string;
   cetak: string;
+  pilih: string;
   catatan: string;
 }
 
@@ -59,6 +60,7 @@ export function buildMessage(values: OrderMessageValues): string {
     .replace('{jumlah}', orDash(values.jumlah))
     .replace('{mua}', orDash(values.mua))
     .replace('{cetak}', orDash(values.cetak))
+    .replace('{pilih}', orDash(values.pilih))
     .replace('{catatan}', orDash(values.catatan));
 }
 

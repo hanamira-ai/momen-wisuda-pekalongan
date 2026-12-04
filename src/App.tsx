@@ -8,16 +8,17 @@ import { Nav } from './components/Nav';
 import { Order } from './components/Order';
 import { Packages } from './components/Packages';
 import { content, type SpotId } from './data/content';
+import { type PackageId } from './data/ownerData';
 
 export interface OrderSelection {
   spot: SpotId | null;
-  packageIndex: number | null;
+  packageId: PackageId | null;
 }
 
 export default function App() {
   const [orderSelection, setOrderSelection] = useState<OrderSelection>({
     spot: null,
-    packageIndex: null,
+    packageId: null,
   });
   const [prefillTrigger, setPrefillTrigger] = useState(0);
 
@@ -46,11 +47,11 @@ export default function App() {
           }}
         />
         <Packages
-          selectedPackage={orderSelection.packageIndex}
-          onSelectPackage={(packageIndex) => {
+          selectedPackage={orderSelection.packageId}
+          onSelectPackage={(packageId) => {
             setOrderSelection((prev) => ({
               ...prev,
-              packageIndex,
+              packageId,
             }));
             setPrefillTrigger((n) => n + 1);
           }}
@@ -58,7 +59,7 @@ export default function App() {
         <Faq />
         <Order
           selectedSpot={orderSelection.spot}
-          selectedPackage={orderSelection.packageIndex}
+          selectedPackage={orderSelection.packageId}
           prefillTrigger={prefillTrigger}
           onSpotChange={(spot) =>
             setOrderSelection((prev) => ({
@@ -66,10 +67,10 @@ export default function App() {
               spot,
             }))
           }
-          onPackageChange={(packageIndex) =>
+          onPackageChange={(packageId) =>
             setOrderSelection((prev) => ({
               ...prev,
-              packageIndex,
+              packageId,
             }))
           }
         />
