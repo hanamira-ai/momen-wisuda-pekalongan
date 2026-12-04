@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas-deep: #082220;
+  --color-canvas: #0F3D3A;
+  --color-paper: #FAEEE2;
+  --color-cream: #F5DABF;
+  --color-cream-deep: #DCB7A2;
+  --color-accent: #6C151E;
+  --color-accent-hover: #541017;
+  --color-accent-lift: #863F46;
+  --color-text-on-dark: #F5DABF;
+  --color-text-secondary-on-dark: #BAAC97;
+  --color-text-on-light: #0F3D3A;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --font-label: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-small: 300ms;
+  --duration-medium: 700ms;
+  --duration-entrance: 1100ms;
+}
+
+:root {
+  --nav-height: 72px;
+  --focus-ring-color: var(--color-cream);
+}
+
+html,
+body {
+  background-color: var(--color-canvas-deep);
+  color: var(--color-text-on-dark);
+  font-family: var(--font-body);
+  overflow-x: clip;
+  scroll-padding-top: var(--nav-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+[data-surface="dark"] {
+  --focus-ring-color: var(--color-cream);
+}
+
+[data-surface="light"] {
+  --focus-ring-color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  nav a,
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

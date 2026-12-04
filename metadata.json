@@ -1,0 +1,6 @@
+{
+  "name": "Momen Wisuda Pekalongan",
+  "description": "Foto wisuda on location di kampus dan venue wisuda Pekalongan. Harga tertulis, tanpa antre, jadwal dikunci sebelum hari H. Oleh Mizumoto Creative Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
