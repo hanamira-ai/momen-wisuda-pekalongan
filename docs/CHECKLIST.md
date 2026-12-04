@@ -24,25 +24,27 @@ Checklist status berdasarkan kondisi aktual `src/data/ownerData.ts`, `src/data/i
 - [ ] `faqAnswers.maxGuests` — `Maksimal 10 orang, termasuk wisudawan. Lebih dari itu, pilih Sesi Khusus.`
 - [ ] Banner `Paling dipilih` saat ini berada pada `Sesi Pagi dan Siang` (`OWNER_VALUE`)
 
-## 3. Kebijakan pemilik yang masih belum ditentukan
-Semua field pada `src/data/ownerData.ts` sudah terisi (tidak ada nilai `null` yang memicu teks `Segera diisi` atau peringatan di console mode `development`). Hal yang masih menunggu konfirmasi pemilik:
+## 3. Kebijakan pemilik dan field `null` pada `src/data/ownerData.ts`
+Saat ini tidak ada field `null` pada `src/data/ownerData.ts` yang memicu teks `Segera diisi` atau peringatan di console mode `development`:
+- Satu-satunya field bernilai `null` di `src/data/ownerData.ts` adalah `packages[3].price` (`Sesi Khusus`, karena harga disepakati).
+- Field `packages[*].bonus` bernilai string kosong `""`, sehingga baris Bonus sengaja disembunyikan.
 
+Hal yang masih menunggu konfirmasi pemilik:
 - [ ] Format file foto asli yang diserahkan di hari H (JPG atau RAW) — belum ditentukan pemilik
 - [ ] Masa aktif tautan Google Drive penyimpanan foto — belum ditentukan pemilik
-
-*(Catatan: `packages[*].bonus` bernilai string kosong `""`, sehingga baris Bonus sengaja disembunyikan. `packages[3].price` untuk `Sesi Khusus` bernilai `null` karena harga disepakati dan tidak memicu teks `Segera diisi`.)*
 
 ## 4. Foto & domain
 - [ ] Ganti `instagramHandle` di `src/data/ownerData.ts` (satu baris) ke akun Instagram khusus wisuda bila portofolio sudah siap
 - [ ] Ganti foto sementara pada `src/data/images.ts` (Hero 4 layer dan Spot Galeri 23 kartu) dengan foto dokumentasi asli Pekalongan bila sudah tersedia; pertahankan dimensi/rasio (`16:9` untuk backdrop/architecture/foreground/og-image, `3:4` untuk portrait/subject) dan format WebP terkompresi
-- [x] `usingPlaceholderPhotos` di `src/data/images.ts` saat ini `false` (label ilustrasi disembunyikan)
+- [x] `usingPlaceholderPhotos` di `src/data/images.ts` harus bernilai `false` setelah foto asli menggantikan foto ilustrasi (saat ini sudah `false`, sehingga label `FOTO ILUSTRASI` dan pemberitahuannya disembunyikan)
 - [ ] Ganti `og-image` (`public/assets/aistudio/og-image_37c2e5e0.webp` dan referensi di `index.html`) dengan foto hasil karya asli
-- [ ] Pastikan domain resmi yang akan digunakan sudah ditentukan sebelum rilis publik
+- [ ] Catatan perubahan domain: alamat situs saat ini `https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/` dapat berubah jika membeli domain khusus nanti; jika berpindah domain, perbarui `canonical`, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` di `index.html`, `public/robots.txt`, dan `public/sitemap.xml` secara bersamaan
 
 ## 5. Tugas saat deploy ke produksi
-- [ ] Tambahkan `<link rel="canonical" href="https://DOMAIN_RESMI/" />` di `index.html`
-- [ ] Tambahkan `<meta property="og:url" content="https://DOMAIN_RESMI/" />` di `index.html`
-- [ ] Ubah nilai `og:image` dan `twitter:image` di `index.html` ke URL absolut HTTPS (`https://DOMAIN_RESMI/assets/aistudio/og-image_37c2e5e0.webp` atau jalur baru) agar crawler WhatsApp/Facebook/X dapat mengambil pratinjau gambar
-- [ ] Tambahkan `"url": "https://DOMAIN_RESMI/"` pada blok JSON-LD `ProfessionalService` di `index.html` (hanya tambahkan `address`, `openingHours`, atau `priceRange` jika data resminya sudah disetujui pemilik)
-- [ ] Jika situs di-host pada subfolder (bukan root `/`), atur `base: '/nama-subfolder/'` di `vite.config.ts` dan sesuaikan jalur aset publik di `index.html` (`/favicon.svg`, `og:image`) dan `src/data/images.ts`
+- [x] Tambahkan `<link rel="canonical" href="https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/" />` di `index.html`
+- [x] Tambahkan `<meta property="og:url" content="https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/" />` di `index.html`
+- [x] Ubah nilai `og:image` dan `twitter:image` di `index.html` ke URL absolut HTTPS (`https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/assets/aistudio/og-image_37c2e5e0.webp`) agar crawler WhatsApp/Facebook/X dapat mengambil pratinjau gambar
+- [x] Tambahkan `"url": "https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/"` pada blok JSON-LD `ProfessionalService` di `index.html` (tanpa menambah `address`, `ratings`, `prices`, `hours`, atau `sameAs`)
+- [x] Buat `public/robots.txt` (mengizinkan semua crawler dan menunjuk ke `https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/sitemap.xml`) dan `public/sitemap.xml` (mencantumkan hanya `https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/`)
+- [ ] Jika situs di-host pada subfolder (bukan root `/`), atur `base: '/nama-subfolder/'` di `vite.config.ts` dan sesuaikan jalur aset publik di `index.html` dan `src/data/images.ts`
 - [ ] Jalankan `npm run build` dan pastikan output `dist/` bersih serta tidak ada error di console pada produksi

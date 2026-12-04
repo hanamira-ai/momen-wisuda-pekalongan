@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://momen-wisuda-pekalongan.mizumoto-studio.workers.dev/sitemap.xml
